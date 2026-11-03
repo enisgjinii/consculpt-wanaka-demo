@@ -8,9 +8,11 @@ import { VIEWS, VIEW_ORDER, type ViewKey } from "@/lib/views";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
 const GROUPS = ["Moody", "Bright", "Pastel"] as const;
+type Group = (typeof GROUPS)[number];
 
 export default function Configurator() {
   const [colour, setColour] = useState(COLOURS.find((c) => c.name === "Mason Blue") ?? COLOURS[0]);
+  const [group, setGroup] = useState<Group>(colour.group);
   const [view, setView] = useState<ViewKey>("overview");
   const [autoRotate, setAutoRotate] = useState(true);
 
@@ -69,50 +71,76 @@ export default function Configurator() {
       <motion.section
         className="panel"
         aria-label="Concrete colour"
-        initial={{ y: 130, opacity: 0 }}
+        initial={{ y: 60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.5, type: "spring", stiffness: 90, damping: 20 }}
+        transition={{ delay: 0.5, type: "spring", stiffness: 120, damping: 20 }}
       >
-        <div className="now">
-          <span className="nowname" aria-live="polite">
-            <AnimatePresence mode="wait">
-              <motion.b
-                key={colour.name}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.28 }}
-              >
-                {colour.name}
-              </motion.b>
-            </AnimatePresence>
-          </span>
-          <span>{colour.group} · {colour.hex.toUpperCase()}</span>
-        </div>
-        <div className="groups">
-          {GROUPS.map((g) => (
-            <div className="group" key={g}>
-              <h2>{g}</h2>
-              <div className="row">
-                {COLOURS.filter((c) => c.group === g).map((c) => (
-                  <motion.button
-                    key={c.name}
-                    layout
-                    className="sw"
-                    style={{ "--c": c.hex } as React.CSSProperties}
-                    aria-label={c.name}
-                    aria-pressed={c.name === colour.name}
-                    title={c.name}
-                    whileHover={{ scale: 1.12 }}
-                    whileTap={{ scale: 0.85 }}
-                    onClick={() => setColour(c)}
-                  />
-                ))}
-              </div>
+        <div className="card">
+          <div className="cardhead">
+            <div className="now">
+              <span className="eyebrow">Finish</span>
+              <span className="nowname" aria-live="polite">
+                <AnimatePresence mode="wait">
+                  <motion.b
+                    key={colour.name}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    {colour.name}
+                  </motion.b>
+                </AnimatePresence>
+              </span>
             </div>
-          ))}
+            <span className="hex">{colour.hex.toUpperCase()}</span>
+          </div>
+
+          <div className="seg" role="tablist" aria-label="Colour family">
+            {GROUPS.map((g) => (
+              <button
+                key={g}
+                role="tab"
+                aria-selected={group === g}
+                className={"segb" + (group === g ? " on" : "")}
+                onClick={() => setGroup(g)}
+              >
+                {group === g && (
+                  <motion.span layoutId="segslide" className="segslide" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
+                )}
+                <span className="seglabel">{g}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="tiles">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {COLOURS.filter((c) => c.group === group).map((c, i) => (
+                <motion.button
+                  key={c.name}
+                  layout
+                  initial={{ opacity: 0, y: 14, scale: 0.88 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.88 }}
+                  transition={{ type: "spring", stiffness: 420, damping: 28, delay: i * 0.04 }}
+                  whileHover={{ y: -4 }}
+                  whileTap={{ scale: 0.94 }}
+                  className={"tile" + (c.name === colour.name ? " sel" : "")}
+                  style={{ "--c": c.hex } as React.CSSProperties}
+                  aria-label={c.name}
+                  aria-pressed={c.name === colour.name}
+                  onClick={() => setColour(c)}
+                >
+                  <span className="tilefill" />
+                  <span className="tilecheck">✓</span>
+                  <span className="tilename">{c.name}</span>
+                </motion.button>
+              ))}
+            </AnimatePresence>
+          </div>
+
+          <p className="note">Non-official visual demo. Swatch values are approximated from product photography; request a true sample from the maker.</p>
         </div>
-        <p className="note">Non-official visual demo. Swatch values are approximated from product photography; request a true sample from the maker.</p>
       </motion.section>
     </>
   );
