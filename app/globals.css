@@ -1,0 +1,26 @@
+:root { --bg: #e9e6e1; --ink: #1d1d1b; --mute: #7b7872; --line: rgba(29,29,27,.14); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: radial-gradient(120% 90% at 50% 38%, #f2f0ec 0%, var(--bg) 62%, #dcd8d1 100%); color: var(--ink);
+  font-family: ui-sans-serif, -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; }
+.stage { position: fixed; inset: 0; }
+.head { position: fixed; top: 32px; left: 36px; z-index: 2; pointer-events: none; }
+.head small { display: block; letter-spacing: .22em; text-transform: uppercase; font-size: 11px; color: var(--mute); }
+.head h1 { font-weight: 300; font-size: 34px; letter-spacing: .01em; margin-top: 8px; }
+.spec { position: fixed; top: 36px; right: 36px; z-index: 2; text-align: right; font-size: 12px; line-height: 1.8; color: var(--mute); letter-spacing: .04em; }
+.panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; padding: 20px 36px 26px; display: flex; flex-direction: column; gap: 14px;
+  background: linear-gradient(to top, rgba(233,230,225,.92) 55%, rgba(233,230,225,0)); }
+.now { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; letter-spacing: .08em; }
+.now b { font-weight: 500; text-transform: uppercase; }
+.now span { color: var(--mute); }
+.groups { display: flex; gap: 28px; flex-wrap: wrap; }
+.group h2 { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--mute); font-weight: 400; margin-bottom: 8px; }
+.row { display: flex; gap: 8px; }
+.sw { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); cursor: pointer; padding: 0; background: none; position: relative;
+  transition: transform .2s ease; }
+.sw::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--c); }
+.sw:hover { transform: scale(1.12); }
+.sw[aria-pressed="true"] { outline: 1.5px solid var(--ink); outline-offset: 3px; }
+.sw:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.note { font-size: 10.5px; color: var(--mute); letter-spacing: .03em; }
+@media (max-width: 720px) { .head { top: 20px; left: 20px; } .head h1 { font-size: 26px; } .spec { display: none; } .panel { padding: 16px 20px 20px; } .sw { width: 28px; height: 28px; } .groups { gap: 16px; } }
