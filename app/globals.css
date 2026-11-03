@@ -7,20 +7,33 @@ body { background: radial-gradient(120% 90% at 50% 38%, #f2f0ec 0%, var(--bg) 62
 .head { position: fixed; top: 32px; left: 36px; z-index: 2; pointer-events: none; }
 .head small { display: block; letter-spacing: .22em; text-transform: uppercase; font-size: 11px; color: var(--mute); }
 .head h1 { font-weight: 300; font-size: 34px; letter-spacing: .01em; margin-top: 8px; }
-.spec { position: fixed; top: 36px; right: 36px; z-index: 2; text-align: right; font-size: 12px; line-height: 1.8; color: var(--mute); letter-spacing: .04em; }
+.views { position: fixed; top: 36px; right: 36px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.vpills { display: flex; gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid var(--line);
+  background: rgba(255,255,255,.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.vbtn { position: relative; border: 0; background: none; font: inherit; font-size: 12px; letter-spacing: .04em; color: var(--mute);
+  padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+.vbtn .lbl { position: relative; z-index: 1; transition: color .25s ease; }
+.vbtn.active .lbl { color: #fbfaf8; }
+.vbtn .glide { position: absolute; inset: 0; border-radius: 999px; background: var(--ink); }
+.vbtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.spin { display: flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 13px; cursor: pointer;
+  font: inherit; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); background: rgba(255,255,255,.45);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: color .25s ease; }
+.spin[aria-pressed="true"] { color: var(--ink); }
+.spin .spinico { display: inline-block; font-size: 13px; }
+.spin:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; padding: 20px 36px 26px; display: flex; flex-direction: column; gap: 14px;
   background: linear-gradient(to top, rgba(233,230,225,.92) 55%, rgba(233,230,225,0)); }
 .now { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; letter-spacing: .08em; }
-.now b { font-weight: 500; text-transform: uppercase; }
+.now .nowname { position: relative; display: inline-block; }
+.now b { display: inline-block; font-weight: 500; text-transform: uppercase; }
 .now span { color: var(--mute); }
 .groups { display: flex; gap: 28px; flex-wrap: wrap; }
 .group h2 { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--mute); font-weight: 400; margin-bottom: 8px; }
 .row { display: flex; gap: 8px; }
-.sw { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); cursor: pointer; padding: 0; background: none; position: relative;
-  transition: transform .2s ease; }
+.sw { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); cursor: pointer; padding: 0; background: none; position: relative; }
 .sw::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--c); }
-.sw:hover { transform: scale(1.12); }
 .sw[aria-pressed="true"] { outline: 1.5px solid var(--ink); outline-offset: 3px; }
 .sw:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .note { font-size: 10.5px; color: var(--mute); letter-spacing: .03em; }
-@media (max-width: 720px) { .head { top: 20px; left: 20px; } .head h1 { font-size: 26px; } .spec { display: none; } .panel { padding: 16px 20px 20px; } .sw { width: 28px; height: 28px; } .groups { gap: 16px; } }
+@media (max-width: 720px) { .head { top: 20px; left: 20px; } .head h1 { font-size: 26px; } .views { top: 20px; right: 20px; } .vpills { gap: 2px; } .vbtn { padding: 6px 10px; font-size: 11px; } .panel { padding: 16px 20px 20px; } .sw { width: 28px; height: 28px; } .groups { gap: 16px; } }

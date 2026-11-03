@@ -1,9 +1,11 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls, useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import gsap from "gsap";
+import { VIEWS, type ViewKey } from "@/lib/views";
 
 const MODEL = "/models/wanaka.glb";
 useGLTF.setDecoderPath("/draco/");
@@ -62,6 +64,7 @@ function Basin({ hex }: { hex: string }) {
   const { scene } = useGLTF(MODEL);
   const target = useMemo(() => new THREE.Color(), []);
   const mat = useRef<THREE.MeshPhysicalMaterial>(null);
+  const group = useRef<THREE.Group>(null);
 
   const material = useMemo(() => {
     const { bt, rt } = makeConcreteMaps();
@@ -91,15 +94,73 @@ function Basin({ hex }: { hex: string }) {
   useFrame((_, dt) => {
     mat.current?.color.lerp(target, 1 - Math.pow(0.0005, dt)); // ~0.3 s ease
   });
-  return <primitive object={scene} />;
+
+  // three.js + GSAP intro: the basin settles up into place on first load.
+  useEffect(() => {
+    const g = group.current;
+    if (!g) return;
+    g.scale.setScalar(0.8);
+    g.position.y = -0.06;
+    g.rotation.y = -0.6;
+    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+    tl.to(g.scale, { x: 1, y: 1, z: 1, duration: 1.4 }, 0)
+      .to(g.position, { y: 0, duration: 1.4 }, 0)
+      .to(g.rotation, { y: 0, duration: 1.8 }, 0);
+    return () => { tl.kill(); };
+  }, []);
+
+  return (
+    <group ref={group}>
+      <primitive object={scene} />
+    </group>
+  );
 }
 
-export default function Scene({ hex }: { hex: string }) {
+/** GSAP-driven camera rig: eases position, target and fov between preset views. */
+function Rig({ view }: { view: ViewKey }) {
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const controls = useThree((s) => s.controls) as unknown as
+    { target: THREE.Vector3; update: () => void; enabled: boolean } | null;
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (!controls) return;
+    const v = VIEWS[view];
+    const isIntro = first.current;
+    const proxy = {
+      x: camera.position.x, y: camera.position.y, z: camera.position.z,
+      tx: controls.target.x, ty: controls.target.y, tz: controls.target.z,
+      fov: camera.fov,
+    };
+    controls.enabled = false;
+    const tween = gsap.to(proxy, {
+      x: v.position[0], y: v.position[1], z: v.position[2],
+      tx: v.target[0], ty: v.target[1], tz: v.target[2],
+      fov: v.fov,
+      duration: isIntro ? 1.9 : 1.1,
+      ease: isIntro ? "power2.inOut" : "power3.inOut",
+      onUpdate: () => {
+        camera.position.set(proxy.x, proxy.y, proxy.z);
+        controls!.target.set(proxy.tx, proxy.ty, proxy.tz);
+        camera.fov = proxy.fov;
+        camera.updateProjectionMatrix();
+        controls!.update();
+      },
+      onComplete: () => { controls!.enabled = true; },
+    });
+    first.current = false;
+    return () => { tween.kill(); };
+  }, [view, camera, controls]);
+
+  return null;
+}
+
+export default function Scene({ hex, view, autoRotate }: { hex: string; view: ViewKey; autoRotate: boolean }) {
   return (
     <Canvas
       shadows="variance"
       dpr={[1, 2]}
-      camera={{ position: [0.40, 0.44, 0.50], fov: 30, near: 0.05, far: 10 }}
+      camera={{ position: [0.8, 0.72, 0.85], fov: 45, near: 0.05, far: 10 }}
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
     >
       <Suspense fallback={null}>
@@ -115,7 +176,8 @@ export default function Scene({ hex }: { hex: string }) {
         </directionalLight>
         <ContactShadows position={[0, -0.001, 0]} opacity={0.35} scale={1.4} blur={2.8} far={0.4} resolution={1024} />
       </Suspense>
-      <OrbitControls target={[0, 0.03, 0]} enablePan={false} minDistance={0.45} maxDistance={1.4} minPolarAngle={0.2} maxPolarAngle={Math.PI / 2.05} enableDamping />
+      <Rig view={view} />
+      <OrbitControls makeDefault target={[0, 0.03, 0]} enablePan={false} minDistance={0.3} maxDistance={1.4} minPolarAngle={0.2} maxPolarAngle={Math.PI / 2.05} enableDamping autoRotate={autoRotate} autoRotateSpeed={0.9} />
     </Canvas>
   );
 }
